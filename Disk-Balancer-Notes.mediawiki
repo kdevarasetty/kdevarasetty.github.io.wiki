@@ -1,0 +1,94 @@
+Disk balancer:
+
+Config:
+http://maprdocs.mapr.com/home/AdministratorGuide/DiskSpaceBalancer.html
+
+http://maprdocs.mapr.com/home/AdministratorGuide/DiskBalancer-EnableDisableConfig.html?hl=enable%2Cdisk%2Cbalancer
+
+cldb.disk.balancer.enabled
+
+cldb.balancer.startup.interval.sec
+
+cldb.balancer.disk.sleep.interval.sec
+
+Purpose:
+
+1. The disk space balancer is a tool that balances disk space usage on a cluster by moving containers between nodes(subject to the constraints of the topology of the volume to which a container belongs).
+
+2. This movement of containers ensures that the percentage of space used on all the disks in the cluster is similar.
+
+3. The disk space balancer balances at the level of storage pools (SPs), keeping them at the same utilization level as the cluster average.
+
+Concepts:
+
+Utilization level of SP
+
+Cluster average
+
+SP Classification
+
+Bins - High, above avg, avg, below avg
+
+Bin size
+
+Phases - 2
+
+Resync
+
+Classes:
+
+com.mapr.fs.cldb.replication.DiskBalancer
+
+DiskBalancer.DiskBalancerThread
+
+DiskBalancer.MoveContainerWorkItem
+
+DiskBalancer.SpUsedPercentComparator
+
+DiskBalancer.ContainerListType
+
+DiskFullness = bin of SPs
+
+StoragePool
+
+LoadTracker = list of bins: List<DiskFullness> fullnessLists;
+
+each bin has a level
+
+utils:
+
+containersMap
+
+volumeMap
+
+ContainerInfo
+
+ContainerSizeInfo
+
+int sizeMB = Util.getContainerActualSize(csinfo);
+
+bigContainer = true if containerSize >= 3/4 * conf.cldbContainerSizeMB()
+
+boolean recentlyActive = wasContainerRecentlyModified(csinfo, curTime);
+
+ContainerType:
+
+ACTIVE_BIG, ACTIVE_SMALL, INACTIVE_BIG, INACTIVE_SMALL
+
+activeContainerMoves, maxActiveMoves
+
+canMoveContainer(...)
+
+Server[] servers = ContainerReplicasManager.getInstance().containerMove(...);
+
+MoveContainerWorkItem wi = new MoveContainerWorkItem(...)
+
+diskBalancerThread.setInTransit(wi);
+
+activeContainerMoves.put(cid, wi);
+
+Issues:
+
+activeContainerMoves is a ConcurrentHashMap, yet synchronization is done on this.
+
+no reusable method for logging. affecting readability
