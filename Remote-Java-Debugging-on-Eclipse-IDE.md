@@ -25,7 +25,7 @@ Host: 10.10.70.221
 
 Port: 9009
 
-![Debug Configurations](https://github.com/kdevarasetty/kdevarasetty.github.io/blob/master/Debug_Configurations.png)
+![Debug Configurations Connect](https://github.com/kdevarasetty/kdevarasetty.github.io/blob/master/Debug_Configurations_Connect.png)
 
 3. Click Apply
 And Debug buttons
